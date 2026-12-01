@@ -212,6 +212,19 @@ const routes: Route[] = [
       // },
     ],
   },
+  {
+    id: 8,
+    name: "SaaS Payments",
+    icon: eCommerce as ImageType,
+    menu: true,
+    subitems: [
+      { name: "Overview", path: "/saas", icon: home as ImageType },
+      { name: "Merchants", path: "/saas/merchants", icon: home as ImageType },
+      { name: "Payments", path: "/saas/payments", icon: home as ImageType },
+      { name: "Webhooks", path: "/saas/webhooks", icon: home as ImageType },
+      { name: "Reports", path: "/saas/reports", icon: reports as ImageType },
+    ],
+  },
   // Point 3 — Stripe Processing dormant (not on near-term roadmap)
   // {
   //   id: 4,
