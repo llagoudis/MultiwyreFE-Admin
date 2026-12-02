@@ -193,15 +193,10 @@ const SaasPaymentsPage = () => {
 
   const columns: GridColDef<SaasPayment>[] = [
     {
-      field: "id",
-      headerName: "PAYMENT",
-      minWidth: 210,
-      flex: 1,
-      renderCell: ({ row }) => (
-        <button className="font-mono text-xs text-blue-600 underline" onClick={() => setOpenId(row.id)}>
-          {row.id}
-        </button>
-      ),
+      field: "deposit_tx_hash",
+      headerName: "TRANSACTION HASH",
+      minWidth: 190,
+      renderCell: ({ row }) => <ChainLink network={row.network} value={row.deposit_tx_hash} kind="tx" mode={row.mode} />,
     },
     { field: "merchant_name", headerName: "MERCHANT", minWidth: 150, flex: 1 },
     { field: "merchant_reference", headerName: "REFERENCE", minWidth: 120 },
@@ -216,6 +211,17 @@ const SaasPaymentsPage = () => {
       renderCell: ({ row }) => <ChainLink network={row.network} value={row.sender_address} kind="address" mode={row.mode} />,
     },
     { field: "created_at", headerName: "CREATED", minWidth: 170, valueGetter: ({ row }) => fmtDate(row.created_at) },
+    {
+      field: "id",
+      headerName: "",
+      width: 90,
+      sortable: false,
+      renderCell: ({ row }) => (
+        <Button size="small" onClick={() => setOpenId(row.id)}>
+          View
+        </Button>
+      ),
+    },
   ];
 
   return (
