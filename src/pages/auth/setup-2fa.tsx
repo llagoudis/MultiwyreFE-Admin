@@ -15,9 +15,20 @@ interface FormData {
   twoFactorCode: string;
 }
 
+/** Reads the base32 secret from an otpauth:// URI so it can be typed in by hand. */
+const setupKeyFromAuthURL = (authURL?: string): string => {
+  if (!authURL) return "";
+  try {
+    return new URL(authURL).searchParams.get("secret") ?? "";
+  } catch {
+    return "";
+  }
+};
+
 const Setup2FA = () => {
   const router = useRouter();
   const [twofaQR, setTwofaQR] = useState("");
+  const [setupKey, setSetupKey] = useState("");
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
 
@@ -39,6 +50,7 @@ const Setup2FA = () => {
         const data = await getAdmin2FASetupQR();
         if (data?.success && data?.body?.qrImage) {
           setTwofaQR(data.body.qrImage);
+          setSetupKey(setupKeyFromAuthURL(data.body.authURL));
           setReady(true);
         } else {
           toast.error("Failed to load Google Authenticator QR code");
@@ -99,6 +111,7 @@ const Setup2FA = () => {
               submitData={submitData}
               loading={loading}
               twofaQR={twofaQR}
+              setupKey={setupKey}
             />
           ) : (
             <p className="text-sm text-gray-500">Loading QR code...</p>

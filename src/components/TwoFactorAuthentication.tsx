@@ -14,6 +14,8 @@ import {
   TextField,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import toast from "react-hot-toast";
 import MuiButton from "./common/Button";
 
 interface FormData {
@@ -25,13 +27,19 @@ interface TwoFactorAuthenticationProps {
   submitData: (data: FormData) => void;
   loading?: boolean;
   twofaQR: string;
+  /** Base32 secret, shown only during first-time setup for manual entry. */
+  setupKey?: string;
 }
+
+/** "ABCDEFGHIJKLMNOP" -> "ABCD EFGH IJKL MNOP" for easier typing. */
+const formatSetupKey = (key: string) => key.replace(/(.{4})(?=.)/g, "$1 ");
 
 const TwoFactorAuthentication: React.FC<TwoFactorAuthenticationProps> = ({
   close,
   submitData,
   loading,
   twofaQR,
+  setupKey,
 }) => {
   const { handleSubmit, control } = useForm<FormData>();
 
@@ -62,29 +70,73 @@ const TwoFactorAuthentication: React.FC<TwoFactorAuthenticationProps> = ({
           <Box
             display="flex"
             alignItems="center"
-            justifyContent="space-between"
+            justifyContent={setupKey ? "center" : "space-between"}
           >
-            <Image
-              width={160}
-              height={100}
-              alt="Two-factor Authentication"
-              src={twofa}
-            />
+            {!setupKey && (
+              <Image
+                width={160}
+                height={100}
+                alt="Two-factor Authentication"
+                src={twofa}
+              />
+            )}
             <Box
-              ml={6}
+              ml={setupKey ? 0 : 6}
               display="flex"
               flexDirection="column"
               alignItems="center"
             >
               {twofaQR ? (
                 <Image
-                  height={150}
-                  width={150}
+                  height={setupKey ? 240 : 150}
+                  width={setupKey ? 240 : 150}
                   alt="Two-factor Authentication QR Code"
                   src={twofaQR}
+                  unoptimized
+                  style={{ imageRendering: "pixelated", background: "#fff" }}
                 />
               ) : (
                 "Loading..."
+              )}
+              {setupKey && (
+                <Box mt={2} textAlign="center" maxWidth={280}>
+                  <Typography variant="body2" color="text.secondary">
+                    Can&apos;t scan? In Google Authenticator choose
+                    &quot;Enter a setup key&quot; and type this key:
+                  </Typography>
+                  <Box
+                    mt={1}
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="center"
+                    gap={1}
+                  >
+                    <Typography
+                      component="code"
+                      data-testid="2fa-setup-key"
+                      sx={{
+                        fontFamily: "monospace",
+                        fontSize: 16,
+                        fontWeight: 600,
+                        letterSpacing: 1,
+                        wordBreak: "break-all",
+                      }}
+                    >
+                      {formatSetupKey(setupKey)}
+                    </Typography>
+                    <IconButton
+                      size="small"
+                      aria-label="Copy setup key"
+                      onClick={() => {
+                        void navigator.clipboard
+                          ?.writeText(setupKey)
+                          .then(() => toast.success("Setup key copied"));
+                      }}
+                    >
+                      <ContentCopyIcon fontSize="small" />
+                    </IconButton>
+                  </Box>
+                </Box>
               )}
               <Box mt={2}>
                 <Controller
